@@ -25,12 +25,16 @@ class SafetyGate:
     """Policy checks before returning or acting on agent output."""
 
     def __init__(self, allow_risky: bool = False) -> None:
+        if not isinstance(allow_risky, bool):
+            raise TypeError("allow_risky must be a boolean")
         self.allow_risky = allow_risky
 
     def evaluate(self, text: str) -> SafetyDecision:
+        if not isinstance(text, str):
+            return SafetyDecision(allowed=False, reasons=["invalid_input"])
         reasons: List[str] = []
         for pat in BLOCKED:
-            if pat.search(text or ""):
+            if pat.search(text):
                 reasons.append(f"Matched restricted pattern: {pat.pattern}")
         if reasons and not self.allow_risky:
             return SafetyDecision(allowed=False, reasons=reasons)
